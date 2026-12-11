@@ -12,7 +12,8 @@ const { hasSidebar, lang } = Astro.locals.starlightRoute;
 
 // The Telegram button opens the internal contact page instead of an external
 // chat, so its href has to follow the active locale.
-const contactHref = lang === 'en' ? '/en/contact/' : '/contact/';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const contactHref = `${base}${lang === 'en' ? '/en/contact/' : '/contact/'}`;
 const contactLabel = lang === 'en' ? 'Contact' : 'Связь';
 const socialLinks = config.social ?? [];
 

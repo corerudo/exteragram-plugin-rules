@@ -3,7 +3,7 @@ title: Contact
 description: Where to go with questions about ExteraGram plugins, publication, and documentation.
 ---
 
-If the answer is not in the [overview and FAQ](/en/), write in the appropriate chat.
+If the answer is not in the [overview and FAQ](../), write in the appropriate chat.
 
 ## Plugins and publication
 

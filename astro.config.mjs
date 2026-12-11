@@ -1,7 +1,11 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
+const base = '/exteragram-plugin-rules/';
+
 export default defineConfig({
+  site: 'https://corerudo.github.io',
+  base,
   // The dev toolbar is a development-only overlay; keep it out of every preview.
   devToolbar: { enabled: false },
   integrations: [
@@ -22,11 +26,11 @@ export default defineConfig({
       head: [
         {
           tag: 'link',
-          attrs: { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' },
+          attrs: { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` },
         },
         {
           tag: 'link',
-          attrs: { rel: 'apple-touch-icon', href: '/logo.svg' },
+          attrs: { rel: 'apple-touch-icon', href: `${base}logo.svg` },
         },
         {
           tag: 'meta',
@@ -60,7 +64,7 @@ export default defineConfig({
         },
         {
           tag: 'script',
-          attrs: { src: '/ui.js', defer: true },
+          attrs: { src: `${base}ui.js`, defer: true },
         },
       ],
       social: [
