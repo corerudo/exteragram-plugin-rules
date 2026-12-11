@@ -1,0 +1,198 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+
+const isEnglish = Astro.locals.starlightRoute.lang.startsWith('en');
+const groupLabel = isEnglish ? 'Theme' : 'Тема';
+const lightLabel = isEnglish ? 'Light theme' : 'Светлая тема';
+const darkLabel = isEnglish ? 'Dark theme' : 'Тёмная тема';
+---
+
+<starlight-theme-toggle>
+	<div class="theme-toggle" role="group" aria-label={groupLabel}>
+		<span class="theme-toggle__thumb" aria-hidden="true"></span>
+		<button
+			class="theme-toggle__option"
+			type="button"
+			data-theme-choice="light"
+			aria-label={lightLabel}
+			title={lightLabel}
+		>
+			<Icon name="sun" />
+		</button>
+		<button
+			class="theme-toggle__option"
+			type="button"
+			data-theme-choice="dark"
+			aria-label={darkLabel}
+			title={darkLabel}
+		>
+			<Icon name="moon" />
+		</button>
+	</div>
+</starlight-theme-toggle>
+
+<script>
+	const storageKey = 'starlight-theme';
+	const root = document.documentElement;
+
+	function currentTheme(): 'light' | 'dark' {
+		return root.dataset.theme === 'light' ? 'light' : 'dark';
+	}
+
+	function syncToggles(): void {
+		const theme = currentTheme();
+		document.querySelectorAll<HTMLElement>('.theme-toggle').forEach((toggle) => {
+			toggle.querySelectorAll<HTMLElement>('[data-theme-choice]').forEach((option) => {
+				option.setAttribute('aria-pressed', String(option.dataset.themeChoice === theme));
+			});
+		});
+	}
+
+	/**
+	 * Commit the palette in a single frame. The active plate still slides:
+	 * `theme-switching` only silences the colour transitions of surrounding
+	 * chrome, while the thumb keeps its own transform transition.
+	 */
+	function setTheme(theme: 'light' | 'dark'): void {
+		if (currentTheme() === theme) {
+			syncToggles();
+			return;
+		}
+
+		root.classList.add('theme-switching');
+		root.dataset.theme = theme;
+		try {
+			localStorage.setItem(storageKey, theme);
+		} catch {
+			/* Storage can be unavailable in private mode; the theme still applies. */
+		}
+		syncToggles();
+		requestAnimationFrame(() => {
+			requestAnimationFrame(() => root.classList.remove('theme-switching'));
+		});
+	}
+
+	class StarlightThemeToggle extends HTMLElement {
+		connectedCallback(): void {
+			if (this.dataset.ready === '') return;
+			this.dataset.ready = '';
+
+			const track = this.querySelector<HTMLElement>('.theme-toggle');
+			const thumb = track?.querySelector<HTMLElement>('.theme-toggle__thumb');
+			if (!track || !thumb) return;
+
+			syncToggles();
+
+			const travel = () => Math.max(0, track.clientWidth - thumb.offsetWidth);
+			let drag: {
+				id: number;
+				startX: number;
+				base: number;
+				travel: number;
+				position: number;
+				moved: boolean;
+			} | null = null;
+			let suppressClick = false;
+
+			const settle = (theme: 'light' | 'dark') => {
+				track.removeAttribute('data-dragging');
+				thumb.style.removeProperty('transform');
+				setTheme(theme);
+			};
+
+			track.addEventListener('pointerdown', (event: PointerEvent) => {
+				if (event.pointerType === 'mouse' && event.button !== 0) return;
+				const distance = travel();
+				const base = currentTheme() === 'dark' ? distance : 0;
+				drag = {
+					id: event.pointerId,
+					startX: event.clientX,
+					base,
+					travel: distance,
+					position: base,
+					moved: false,
+				};
+			});
+
+			track.addEventListener('pointermove', (event: PointerEvent) => {
+				if (!drag || event.pointerId !== drag.id) return;
+				const dx = event.clientX - drag.startX;
+				if (!drag.moved) {
+					if (Math.abs(dx) < 4) return;
+					drag.moved = true;
+					track.setAttribute('data-dragging', '');
+					// Capture only once this becomes a drag, so a plain click
+					// still targets the pressed option button.
+					track.setPointerCapture(drag.id);
+				}
+				drag.position = Math.min(drag.travel, Math.max(0, drag.base + dx));
+				thumb.style.transform = `translateX(${drag.position}px)`;
+			});
+
+			track.addEventListener('pointerup', (event: PointerEvent) => {
+				if (!drag || event.pointerId !== drag.id) return;
+				const finished = drag;
+				drag = null;
+				if (track.hasPointerCapture(finished.id)) {
+					track.releasePointerCapture(finished.id);
+				}
+				if (!finished.moved) return;
+
+				suppressClick = true;
+				window.setTimeout(() => {
+					suppressClick = false;
+				}, 0);
+				settle(finished.position >= finished.travel / 2 ? 'dark' : 'light');
+			});
+
+			track.addEventListener('pointercancel', (event: PointerEvent) => {
+				if (!drag || event.pointerId !== drag.id) return;
+				drag = null;
+				track.removeAttribute('data-dragging');
+				thumb.style.removeProperty('transform');
+				if (track.hasPointerCapture(event.pointerId)) {
+					track.releasePointerCapture(event.pointerId);
+				}
+			});
+
+			track.addEventListener('click', (event) => {
+				if (suppressClick) {
+					suppressClick = false;
+					event.preventDefault();
+					event.stopPropagation();
+					return;
+				}
+				const target = event.target;
+				const option =
+					target instanceof Element
+						? target.closest<HTMLElement>('[data-theme-choice]')
+						: null;
+				const choice = option?.dataset.themeChoice;
+				if (choice === 'light' || choice === 'dark') setTheme(choice);
+			});
+
+			track.addEventListener('keydown', (event: KeyboardEvent) => {
+				if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+				event.preventDefault();
+				const next = event.key === 'ArrowLeft' ? 'light' : 'dark';
+				setTheme(next);
+				track.querySelector<HTMLElement>(`[data-theme-choice="${next}"]`)?.focus();
+			});
+		}
+	}
+
+	if (!customElements.get('starlight-theme-toggle')) {
+		customElements.define('starlight-theme-toggle', StarlightThemeToggle);
+	}
+
+	// Follow the system preference until the visitor picks a theme explicitly.
+	matchMedia('(prefers-color-scheme: light)').addEventListener('change', (event) => {
+		let stored: string | null = null;
+		try {
+			stored = localStorage.getItem(storageKey);
+		} catch {
+			/* Ignore unavailable storage. */
+		}
+		if (!stored) setTheme(event.matches ? 'light' : 'dark');
+	});
+</script>

@@ -1,0 +1,129 @@
+/*
+ * ExteraGram Docs design tokens.
+ * Keep --eg-* as the project contract; Starlight variables are bridged only
+ * where the framework needs them.
+ */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --eg-bg: hsl(0 0% 100%);
+  --eg-fg: hsl(0 0% 3.9%);
+  --eg-fg-soft: hsl(0 0% 20%);
+  --eg-card: hsl(0 0% 100%);
+  --eg-primary: #e83030;
+  --eg-primary-fg: hsl(0 0% 98%);
+  --eg-secondary: hsl(0 0% 96.1%);
+  --eg-secondary-fg: hsl(0 0% 9%);
+  --eg-popover: hsl(0 0% 100%);
+  --eg-muted: hsl(0 0% 96.1%);
+  --eg-muted-fg: hsl(0 0% 45.1%);
+  --eg-border: hsl(0 0% 89.8%);
+  --eg-input: hsl(0 0% 89.8%);
+  --eg-ring: hsl(0 0% 3.9%);
+  --eg-sidebar-bg: var(--eg-bg);
+  --eg-sidebar-fg: hsl(240 5.3% 26.1%);
+  --eg-sidebar-active: hsl(240 4.8% 95.9%);
+  --eg-sidebar-active-fg: hsl(240 5.9% 10%);
+  --eg-sidebar-border: hsl(220 13% 91%);
+  --eg-radius: 0.5rem;
+
+  /* Motion: one quiet language for hovers, popovers and panels.
+     Durations follow the product-motion ranges; exits are shorter than
+     entrances so repeated interactions never feel like waiting. */
+  --eg-motion-micro: 120ms;
+  --eg-motion-short: 180ms;
+  --eg-motion-medium: 240ms;
+  --eg-motion-long: 360ms;
+  --eg-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --eg-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --eg-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Starlight's public theme variables. */
+  --sl-color-white: hsl(0 0% 3.9%); /* highest-contrast text */
+  --sl-color-black: hsl(0 0% 100%); /* page surface */
+  --sl-color-accent: #e83030;
+  --sl-color-accent-high: #b91f1f;
+  --sl-color-accent-low: #fff1f1;
+  --sl-color-text: hsl(0 0% 20%);
+  --sl-color-text-accent: #d21f1f;
+  --sl-color-text-invert: #ffffff;
+  --sl-color-bg: hsl(0 0% 100%);
+  --sl-color-bg-nav: hsl(0 0% 100%);
+  --sl-color-bg-sidebar: var(--eg-bg);
+  --sl-color-bg-inline-code: hsl(0 0% 96.1%);
+  --sl-color-bg-accent: #e83030;
+  --sl-color-hairline: hsl(0 0% 89.8%);
+  --sl-color-hairline-light: hsl(0 0% 89.8%);
+  --sl-color-hairline-shade: hsl(0 0% 89.8%);
+  /* Starlight's gray scale runs from darkest (1) to lightest (7). */
+  --sl-color-gray-1: hsl(0 0% 9%);
+  --sl-color-gray-2: hsl(0 0% 23%);
+  --sl-color-gray-3: hsl(0 0% 42%);
+  --sl-color-gray-4: hsl(0 0% 60%);
+  --sl-color-gray-5: hsl(0 0% 80%);
+  --sl-color-gray-6: hsl(0 0% 94%);
+  --sl-color-gray-7: hsl(0 0% 97%);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --eg-bg: hsl(0 0% 3.9%);
+  --eg-fg: hsl(0 0% 98%);
+  --eg-fg-soft: hsl(0 0% 90%);
+  --eg-card: hsl(0 0% 3.9%);
+  --eg-primary: #e83030;
+  --eg-primary-fg: hsl(0 0% 9%);
+  --eg-secondary: hsl(0 0% 14.9%);
+  --eg-secondary-fg: hsl(0 0% 98%);
+  --eg-popover: hsl(0 0% 9.8%);
+  --eg-muted: hsl(0 0% 14.9%);
+  --eg-muted-fg: hsl(0 0% 63.9%);
+  --eg-border: hsl(0 0% 14.9%);
+  --eg-input: hsl(0 0% 14.9%);
+  --eg-ring: hsl(0 0% 83.1%);
+  --eg-sidebar-bg: var(--eg-bg);
+  --eg-sidebar-fg: hsl(240 4.8% 95.9%);
+  --eg-sidebar-active: hsl(240 3.7% 15.9%);
+  --eg-sidebar-active-fg: hsl(240 4.8% 95.9%);
+  --eg-sidebar-border: hsl(240 3.7% 15.9%);
+
+  --sl-color-white: hsl(0 0% 98%);
+  --sl-color-black: hsl(0 0% 3.9%);
+  --sl-color-accent: #e83030;
+  --sl-color-accent-high: #ff8a8a;
+  --sl-color-accent-low: #3a1515;
+  --sl-color-text: hsl(0 0% 90%);
+  --sl-color-text-accent: #ff8a8a;
+  --sl-color-text-invert: #ffffff;
+  --sl-color-bg: hsl(0 0% 3.9%);
+  --sl-color-bg-nav: hsl(0 0% 3.9%);
+  --sl-color-bg-sidebar: var(--eg-bg);
+  --sl-color-bg-inline-code: hsl(0 0% 14.9%);
+  --sl-color-bg-accent: #e83030;
+  --sl-color-hairline: hsl(0 0% 14.9%);
+  --sl-color-hairline-light: hsl(0 0% 14.9%);
+  --sl-color-hairline-shade: hsl(0 0% 14.9%);
+  /* Inverted scale for dark mode: 1 is the lightest gray, 7 the darkest. */
+  --sl-color-gray-1: hsl(0 0% 94%);
+  --sl-color-gray-2: hsl(0 0% 77%);
+  --sl-color-gray-3: hsl(0 0% 56%);
+  --sl-color-gray-4: hsl(0 0% 36%);
+  --sl-color-gray-5: hsl(0 0% 23%);
+  --sl-color-gray-6: hsl(0 0% 14%);
+  --sl-color-gray-7: hsl(0 0% 9%);
+}
+
+/* Pagefind search modal, themed with the docs palette. Controls stay neutral:
+   brand red is reserved for links and actions, never for search chrome. */
+:root {
+  --pagefind-ui-primary: var(--eg-fg);
+  --pagefind-ui-text: var(--eg-fg);
+  --pagefind-ui-background: var(--eg-bg);
+  --pagefind-ui-border: var(--eg-border);
+  --pagefind-ui-tag: var(--eg-muted);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 8px;
+  --pagefind-ui-font: var(--sl-font);
+}

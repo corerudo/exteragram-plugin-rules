@@ -1,0 +1,142 @@
+---
+import config from 'virtual:starlight/user-config';
+import { Icon } from '@astrojs/starlight/components';
+
+import { sidebarToggleLabel } from '../lib/labels';
+import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+
+const { hasSidebar, lang } = Astro.locals.starlightRoute;
+
+// The Telegram button opens the internal contact page instead of an external
+// chat, so its href has to follow the active locale.
+const contactHref = lang === 'en' ? '/en/contact/' : '/contact/';
+const contactLabel = lang === 'en' ? 'Contact' : 'Связь';
+const socialLinks = config.social ?? [];
+
+/**
+ * Render the `Search` component if Pagefind is enabled or the default search component has been overridden.
+ */
+const shouldRenderSearch =
+	config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
+
+const sidebarLabel = sidebarToggleLabel(lang);
+---
+
+<div class="header">
+	<div class="title-wrapper sl-flex">
+		<SiteTitle />
+		{hasSidebar && (
+			<button
+				class="sidebar-toggle sidebar-toggle--expand"
+				type="button"
+				data-sidebar-toggle
+				aria-pressed="false"
+				aria-label={sidebarLabel}
+				title={sidebarLabel}
+			>
+				<svg
+					width="16"
+					height="16"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.75"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<rect x="3" y="4" width="18" height="16" rx="2"></rect>
+					<path d="M9 4v16"></path>
+				</svg>
+			</button>
+		)}
+	</div>
+	<div class="sl-flex print:hidden">{shouldRenderSearch && <Search />}</div>
+	<div class="sl-hidden md:sl-flex print:hidden right-group">
+		<LanguageSelect />
+		<ThemeSelect />
+		<div class="sl-flex social-icons">
+			<a href={contactHref} class="sl-flex">
+				<span class="sr-only">{contactLabel}</span>
+				<Icon name="telegram" />
+			</a>
+			{socialLinks.map(({ label, href, icon }) => (
+				<a {href} rel="me" class="sl-flex">
+					<span class="sr-only">{label}</span>
+					<Icon name={icon} />
+				</a>
+			))}
+		</div>
+	</div>
+</div>
+
+<style>
+	@layer starlight.core {
+		.header {
+			display: flex;
+			gap: var(--sl-nav-gap);
+			justify-content: space-between;
+			align-items: center;
+			height: 100%;
+		}
+
+		.title-wrapper {
+			/* Prevent long titles overflowing and covering the search and menu buttons on narrow viewports. */
+			overflow: clip;
+			/* Avoid clipping focus ring around link inside title wrapper. */
+			padding: 0.25rem;
+			margin: -0.25rem;
+			min-width: 0;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.right-group {
+			gap: 0.5rem;
+			align-items: center;
+		}
+		.social-icons {
+			gap: 0.25rem;
+			align-items: center;
+		}
+		.social-icons::after {
+			content: '';
+			height: 2rem;
+			border-inline-end: 1px solid var(--sl-color-gray-5);
+		}
+
+		@media (min-width: 50rem) {
+			:global(:root[data-has-sidebar]) {
+				--__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
+			}
+			:global(:root:not([data-has-toc])) {
+				--__toc-width: 0rem;
+			}
+			.header {
+				--__sidebar-width: max(0rem, var(--sl-content-inline-start, 0rem) - var(--sl-nav-pad-x));
+				--__main-column-fr: calc(
+					(
+							100% + var(--__sidebar-pad, 0rem) - var(--__toc-width, var(--sl-sidebar-width)) -
+								(2 * var(--__toc-width, var(--sl-nav-pad-x))) - var(--sl-content-inline-start, 0rem) -
+								var(--sl-content-width)
+						) / 2
+				);
+				display: grid;
+				grid-template-columns:
+					/* 1 (site title): runs up until the main content column’s left edge or the width of the title, whichever is the largest */
+					minmax(
+						calc(var(--__sidebar-width) + max(0rem, var(--__main-column-fr) - var(--sl-nav-gap))),
+						auto
+					)
+					/* 2 (search box): all free space that is available. */
+					1fr
+					/* 3 (right items): use the space that these need. */
+					auto;
+				align-content: center;
+			}
+		}
+	}
+</style>

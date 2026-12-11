@@ -1,0 +1,35 @@
+---
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+
+import { sidebarToggleLabel } from '../lib/labels';
+
+const { lang } = Astro.locals.starlightRoute;
+const label = sidebarToggleLabel(lang);
+---
+
+<div class="sidebar-brand">
+	<SiteTitle />
+	<button
+		class="sidebar-toggle sidebar-toggle--collapse"
+		type="button"
+		data-sidebar-toggle
+		aria-pressed="false"
+		aria-label={label}
+		title={label}
+	>
+		<svg
+			width="16"
+			height="16"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.75"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true"
+		>
+			<rect x="3" y="4" width="18" height="16" rx="2"></rect>
+			<path d="M9 4v16"></path>
+		</svg>
+	</button>
+</div>

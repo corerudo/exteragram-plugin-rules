@@ -1,0 +1,21 @@
+{
+  "name": "exteragram-plugin-rules",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Documentation for ExteraGram plugin publishing rules",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "npm@11.20.0",
+  "engines": {
+    "node": ">=22.23.4 <27"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "7.4.13"
+  }
+}
