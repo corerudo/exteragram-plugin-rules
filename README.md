@@ -35,7 +35,6 @@ src/
   content/i18n/    русские строки Pagefind
   lib/labels.ts    общие подписи интерфейса
   styles/          tokens.css, fonts.css, layout.css, content.css
-docs/              скриншоты для README
 public/
   ui.js            поиск, TOC, сайдбар, reveal и каскады
   fonts/           Geist Sans, Geist Mono и текст лицензии
@@ -75,14 +74,10 @@ astro.config.mjs   локали, навигация, переопределен�
 ## Сборка
 
 `npm run build` собирает 12 контентных страниц, `/404.html` и индекс Pagefind.
-Готовый сайт появляется в `dist/` — эта папка создаётся сборкой, исключена в
-`.gitignore` и в репозиторий не попадает.
+Готовый сайт появляется в `dist/`.
 
 Для публикации выложите содержимое `dist/` на любой статический хостинг. Для
 sitemap и абсолютных URL задайте `site` в `astro.config.mjs`.
-
-Проверены оба языка, светлая и тёмная темы, клавиатурная навигация и ширины
-320–1360 px.
 
 ## Лицензия
 
@@ -91,5 +86,3 @@ sitemap и абсолютных URL задайте `site` в `astro.config.mjs`.
   полный текст в [LICENSES/GPL-2.0.txt](LICENSES/GPL-2.0.txt).
 - **Шрифты Geist** — SIL Open Font License 1.1: `LICENSES/Geist-OFL.txt` и
   `public/fonts/Geist-OFL.txt`.
-
-Сторонние зависимости распространяются по своим лицензиям.
