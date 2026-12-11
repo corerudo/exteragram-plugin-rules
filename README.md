@@ -1,13 +1,7 @@
 # ExteraGram — Plugin Rules
 
 Правила публикации плагинов для exteraGram и AyuGram: статическая документация
-на русском и английском языках. Собрана на Astro и Starlight, без React,
-Tailwind и сторонних библиотек для анимаций.
-
-<p align="center">
-  <img src="docs/preview-desktop.png" alt="Десктопная версия документации" width="72%">
-  <img src="docs/preview-mobile.png" alt="Мобильная версия документации" width="22%">
-</p>
+на русском и английском языках. Собрана на Astro и Starlight.
 
 ## Стек
 
