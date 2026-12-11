@@ -23,10 +23,10 @@ Correctable rejection reasons are not the same as an absolute prohibition: the a
 
 ## Main sections
 
-- [Technical requirements](./technical-requirements/) — client version, description, localization, and stability.
-- [Prohibited plugins](./prohibited-plugins/) — features and behavior that make publication impossible.
-- [Rejections and forks](./rejection-and-forks/) — correctable issues, advantage criteria, and fork conditions.
-- [Submission and moderation](./submission-and-moderation/) — application, voting, notification, and appeals.
+- [Technical requirements](/en/technical-requirements/) — client version, description, localization, and stability.
+- [Prohibited plugins](/en/prohibited-plugins/) — features and behavior that make publication impossible.
+- [Rejections and forks](/en/rejection-and-forks/) — correctable issues, advantage criteria, and fork conditions.
+- [Submission and moderation](/en/submission-and-moderation/) — application, voting, notification, and appeals.
 
 ## Frequently asked questions
 
@@ -49,7 +49,7 @@ Contact the plugin author directly. Their contact is listed in the publication. 
 
 ### Why is the plugin I need missing from the catalog?
 
-Most plugins that comply with the rules make it into the catalog. Read the sections on [technical requirements](./technical-requirements/), [prohibitions](./prohibited-plugins/), and [rejection reasons](./rejection-and-forks/): the feature may already exist, or the plugin may fail one of the criteria.
+Most plugins that comply with the rules make it into the catalog. Read the sections on [technical requirements](/en/technical-requirements/), [prohibitions](/en/prohibited-plugins/), and [rejection reasons](/en/rejection-and-forks/): the feature may already exist, or the plugin may fail one of the criteria.
 
 ### What should I do about connection problems?
 

@@ -76,9 +76,8 @@ astro.config.mjs   локали, навигация, переопределен�
 `npm run build` собирает 12 контентных страниц, `/404.html` и индекс Pagefind.
 Готовый сайт появляется в `dist/`.
 
-Сайт публикуется в GitHub Pages через `.github/workflows/deploy.yml`.
-При пуше в `main` workflow собирает `dist/` и разворачивает его. Адрес:
-`https://corerudo.github.io/exteragram-plugin-rules/`.
+Для публикации выложите содержимое `dist/` на любой статический хостинг. Для
+sitemap и абсолютных URL задайте `site` в `astro.config.mjs`.
 
 ## Лицензия
 
