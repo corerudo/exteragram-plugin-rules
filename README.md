@@ -18,9 +18,9 @@
 
 ```bash
 npm ci
-npm run dev       # http://localhost:4322
+npm run dev       # не продакшн сборка
 npm run build     # создаёт dist/
-npm run preview   # http://localhost:4322
+npm run preview   # продакшн сборка
 ```
 
 ## Структура
