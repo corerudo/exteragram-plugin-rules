@@ -1,18 +1,7 @@
-/*
- * Small progressive enhancements shared by every page.
- * Loaded with `defer`, so the DOM is parsed before this runs.
- */
 (() => {
-	/* ---------------------------------------------------------------------
-	 * Collapsible desktop sidebar.
-	 * The `<html data-sidebar-collapsed>` attribute is restored inline in
-	 * <head> to avoid a flash before this file runs.
-	 * ------------------------------------------------------------------- */
 	const root = document.documentElement;
 	const sidebarButtons = [...document.querySelectorAll('[data-sidebar-toggle]')];
 
-	// `<head>` adds this before first paint so a restored collapsed sidebar is
-	// applied without animating. Drop it after the first painted frame.
 	const startTransitions = () => root.classList.remove('eg-preload');
 	requestAnimationFrame(() => requestAnimationFrame(startTransitions));
 	window.addEventListener('load', startTransitions, { once: true });
@@ -24,20 +13,12 @@
 		});
 	};
 
-	/* ---------------------------------------------------------------------
-	 * Row entrance: sidebar links, search results and TOC entries share the
-	 * same rise-and-fade. Sidebar rows replay whenever the pane is opened,
-	 * and close with a shorter reverse stagger on mobile.
-	 * ------------------------------------------------------------------- */
 	const sidebar = document.querySelector('.sidebar');
 	const sidebarRows = sidebar
 		? [...sidebar.querySelectorAll('.top-level a, .top-level .group-label')]
 		: [];
 	sidebar?.style.setProperty('--eg-row-total', String(sidebarRows.length));
 
-	// `<head>` marks the first visit of the session with `eg-sidebar-intro`;
-	// the rows animate once from that flag, then it is dropped so navigating
-	// between docs pages does not replay the cascade.
 	let sidebarIntroTimer = 0;
 	let sidebarRowsInTimer = 0;
 
@@ -97,9 +78,6 @@
 
 	const mobileDrawer = matchMedia('(max-width: 49.999rem)');
 
-	// Popover toggle events are dispatched on the popover element itself and do
-	// not bubble, so they have to be observed on the drawer pane rather than on
-	// its `.sidebar` wrapper.
 	const sidebarPane = document.getElementById('starlight__sidebar');
 
 	sidebarPane?.addEventListener('beforetoggle', (event) => {
@@ -115,14 +93,10 @@
 		}
 	});
 
-	/* ---------------------------------------------------------------------
-	 * Viewport reveal: article blocks fade up when they enter the viewport
-	 * from below while the reader moves down. Entering while scrolling up
-	 * only makes the block visible, without replaying the entrance in
-	 * reverse. A block that has fully left re-arms, so every downward pass
-	 * animates it again.
-	 * ------------------------------------------------------------------- */
+	let tocJumpUntil = 0;
+	let revealArticle = null;
 	const articleBlocks = [...document.querySelectorAll('.sl-markdown-content > *')];
+	const paginationCards = [...document.querySelectorAll('.pagination-links a')];
 	if (
 		articleBlocks.length > 0 &&
 		'IntersectionObserver' in window &&
@@ -145,10 +119,25 @@
 			}
 		});
 
-		// Direction is sampled from real scroll movement. Before the first
-		// scroll, a non-intersecting block is usually a layout shift from font
-		// loading, not a block that left the viewport; keep it visible so the
-		// initial cascade never fades content out.
+		paginationCards.forEach((card, index) => {
+			card.classList.add('eg-reveal');
+			card.style.setProperty('--eg-reveal-i', String(index));
+		});
+
+		const syncPaginationReveal = () => {
+			const viewportHeight = window.innerHeight;
+			paginationCards.forEach((card) => {
+				const rect = card.getBoundingClientRect();
+				if (rect.top < viewportHeight && rect.bottom > 0) {
+					if (card.classList.contains('eg-inview')) return;
+					card.classList.remove('eg-reveal--snap');
+					card.classList.add('eg-inview');
+				} else {
+					card.classList.remove('eg-inview', 'eg-reveal--snap');
+				}
+			});
+		};
+
 		let lastScrollY = window.scrollY;
 		let scrollDirection = 'down';
 		let hasScrolled = false;
@@ -161,26 +150,28 @@
 			hasScrolled = true;
 		};
 
-		// IntersectionObserver reports crossings, not absolute state. A block
-		// can be marked visible and then skipped over so quickly that its exit
-		// is never delivered, leaving `eg-reveal--snap` behind. Sweeping the
-		// geometry on every scroll frame makes re-arming deterministic: any
-		// block that is fully outside loses its visible state, so the next
-		// downward entrance always starts the keyframes again.
-		let revealSweepFrame = 0;
 		const sweepRevealState = () => {
-			revealSweepFrame = 0;
-			if (!hasScrolled) return;
-			articleBlocks.forEach((block) => {
-				if (
-					!block.classList.contains('eg-inview') &&
-					!block.classList.contains('eg-reveal--snap')
-				) {
+			if (!hasScrolled || performance.now() < tocJumpUntil) return;
+			const viewportHeight = window.innerHeight;
+			const scrollingUp = scrollDirection === 'up';
+			const states = articleBlocks.map((block) => ({
+				block,
+				rect: block.getBoundingClientRect(),
+			}));
+			states.forEach(({ block, rect }) => {
+				if (scrollingUp) {
+					if (rect.top >= viewportHeight) {
+						block.classList.remove('eg-inview', 'eg-reveal--snap');
+						return;
+					}
+					block.classList.remove('eg-inview');
+					block.classList.add('eg-reveal--snap');
 					return;
 				}
-				const rect = block.getBoundingClientRect();
-				if (rect.bottom > 0 && rect.top < window.innerHeight) return;
-				block.classList.remove('eg-inview', 'eg-reveal--snap');
+
+				if (rect.bottom <= 0 || rect.top >= viewportHeight) {
+					block.classList.remove('eg-inview', 'eg-reveal--snap');
+				}
 			});
 		};
 
@@ -188,9 +179,8 @@
 			'scroll',
 			() => {
 				syncScrollDirection();
-				if (!revealSweepFrame) {
-					revealSweepFrame = requestAnimationFrame(sweepRevealState);
-				}
+				sweepRevealState();
+				syncPaginationReveal();
 			},
 			{ passive: true }
 		);
@@ -207,7 +197,12 @@
 						) {
 							return;
 						}
-						if (hasScrolled && scrollDirection === 'up') {
+
+						if (
+							hasScrolled &&
+							performance.now() >= tocJumpUntil &&
+							(scrollDirection === 'up' || entry.boundingClientRect.top < 0)
+						) {
 							block.classList.add('eg-reveal--snap');
 						} else {
 							block.classList.add('eg-inview');
@@ -215,26 +210,22 @@
 						return;
 					}
 					if (!hasScrolled) return;
-					// The observer root is inset at the bottom; keep a block
-					// visible while any part of it is still on screen. It can
-					// replay after it has left completely.
+
 					const rect = entry.boundingClientRect;
 					if (rect.bottom > 0 && rect.top < window.innerHeight) return;
-					// Fully outside. Drop both visible states so the next downward
-					// entrance starts the keyframes from opacity 0 again; a block
-					// re-entering while scrolling up will simply snap in.
+
 					block.classList.remove('eg-inview', 'eg-reveal--snap');
 				});
 			},
 			{ rootMargin: '0px 0px -7% 0px', threshold: 0 }
 		);
 
-		// Paint the hidden state once before starting the entrance cascade.
 		void document.body.offsetHeight;
 		requestAnimationFrame(() => {
 			requestAnimationFrame(() => {
 				initialBlocks.forEach((block) => block.classList.add('eg-inview'));
 				articleBlocks.forEach((block) => revealObserver.observe(block));
+				syncPaginationReveal();
 
 				if (initialBlocks.length > 0) {
 					window.setTimeout(() => {
@@ -249,15 +240,30 @@
 				}
 			});
 		});
+
+		revealArticle = () => {
+			tocJumpUntil = performance.now() + 1000;
+			window.setTimeout(() => {
+				const viewportHeight = window.innerHeight;
+				let order = 0;
+				articleBlocks.forEach((block) => {
+					const rect = block.getBoundingClientRect();
+					if (rect.bottom <= 0 || rect.top >= viewportHeight) return;
+					if (block.classList.contains('eg-inview')) {
+						order += 1;
+						return;
+					}
+					block.classList.remove('eg-reveal--snap');
+					block.style.setProperty('--eg-reveal-i', String(Math.min(order, 7)));
+					block.classList.add('eg-inview');
+					order += 1;
+				});
+			}, 0);
+		};
 	}
 
-	// The flag hid every block before first paint. From here on the reveal
-	// classes own the state; the swap above happens in one style change, so
-	// nothing flashes in between.
 	root.classList.remove('eg-reveal-ready');
 
-	// Each state has exactly one visible control: the header button expands a
-	// collapsed sidebar, the sidebar brand button collapses an open one.
 	const toggleForState = (collapsed) =>
 		sidebarButtons.find((button) =>
 			button.classList.contains(
@@ -270,9 +276,7 @@
 			const collapsed = root.toggleAttribute('data-sidebar-collapsed');
 			try {
 				localStorage.setItem('eg-sidebar-collapsed', collapsed ? '1' : '0');
-			} catch {
-				/* Ignore unavailable storage. */
-			}
+			} catch {}
 			syncSidebarButtons();
 
 			if (collapsed) {
@@ -282,23 +286,12 @@
 				requestAnimationFrame(replaySidebarRows);
 			}
 
-			// The clicked control belongs to the state we just left, so hand
-			// keyboard focus to the counterpart that is now visible. Focus moved
-			// programmatically after a pointer click does not raise a focus ring;
-			// after a key press it does, which is what keyboard users expect.
 			const next = toggleForState(collapsed);
 			if (next && next !== button) next.focus();
 		});
 	});
 	syncSidebarButtons();
 
-	/* ---------------------------------------------------------------------
-	 * Sidebar group labels are labels, not disclosures.
-	 * The design hides the caret and disables pointer interaction, but
-	 * Starlight still renders each group as <details><summary>. Left alone,
-	 * the summary stays in the tab order and Enter/Space collapses the only
-	 * navigation group with no visible control to reopen it.
-	 * ------------------------------------------------------------------- */
 	document.querySelectorAll('.sidebar summary').forEach((summary) => {
 		summary.tabIndex = -1;
 		summary.addEventListener('click', (event) => event.preventDefault());
@@ -307,13 +300,6 @@
 		});
 	});
 
-	/* ---------------------------------------------------------------------
-	 * Ctrl/Cmd + K search shortcut.
-	 * Starlight matches `event.key`, which fails on non-Latin keyboard
-	 * layouts. Only step in when the Latin key is not produced: opening the
-	 * dialog here and letting Starlight's own handler run as well would
-	 * immediately toggle it closed again.
-	 * ------------------------------------------------------------------- */
 	window.addEventListener(
 		'keydown',
 		(event) => {
@@ -333,13 +319,6 @@
 		true
 	);
 
-	/* ---------------------------------------------------------------------
-	 * Search: only a press that starts outside the panel may close it.
-	 * Starlight closes the search on any window click outside `.dialog-frame`,
-	 * including the click produced when a text selection started inside the
-	 * input is released over the backdrop. Remember where the press began and
-	 * swallow the closing click when the drag started inside the panel.
-	 * ------------------------------------------------------------------- */
 	const searchFrameSelector = 'site-search .dialog-frame';
 	let searchPressInside = false;
 
@@ -368,30 +347,10 @@
 		true
 	);
 
-	/* ---------------------------------------------------------------------
-	 * Table of contents scroll spy.
-	 *
-	 * Starlight highlights a heading only while it intersects a 53px band
-	 * under the header. Short sections leave that band before they are read,
-	 * and several overlapping intersections make the highlight jump between
-	 * neighbours. This replaces the band with a deterministic rule: the
-	 * current item is the last heading above a fixed reading line, and
-	 * headings that would end up below the line with no scroll left are
-	 * spread over the final scroll stretch so short closing sections are
-	 * still reachable.
-	 *
-	 * Starlight's own IntersectionObserver keeps writing `current` while its
-	 * narrow band crosses several short sections, so its writes are silenced
-	 * on the instance and only this script is allowed to move the highlight.
-	 * That removes the back-and-forth jumps instead of racing the observer.
-	 * ------------------------------------------------------------------- */
 	const tocSelector = 'starlight-toc, mobile-starlight-toc';
 	const tocLinkSelector =
 		'starlight-toc a[href^="#"], mobile-starlight-toc a[href^="#"]';
 
-	// Starlight renders an "Overview" entry pointing at `#_top`. It stays
-	// hidden on inner pages and becomes the first topic entry on the first
-	// page, labelled with the page title ("Обзор и FAQ" / "Overview & FAQ").
 	if (/^\/(?:en\/)?(?:index\.html)?$/.test(location.pathname)) {
 		root.setAttribute('data-eg-home', '');
 		const pageTitle = document
@@ -420,8 +379,6 @@
 		}
 	};
 
-	// The line sits just below the header, or below the mobile TOC bar when
-	// that bar is visible (below the 1024px desktop breakpoint).
 	const readingLine = () => {
 		const header =
 			document.querySelector('.page > .header') ?? document.querySelector('header');
@@ -434,12 +391,6 @@
 		return headerHeight + mobileHeight + 32;
 	};
 
-	// The current item is the last heading above the reading line. At the end
-	// of a page a heading can sit below the line with no scroll left to move it
-	// past. The closing group of such headings is spread over the last scroll
-	// stretch, and the group grows backwards until the previous section keeps
-	// its own readable window. Every section therefore becomes current at some
-	// point, and the highlight only ever moves downwards.
 	const tailStep = 64;
 
 	const currentLinkFor = (toc, line) => {
@@ -457,7 +408,6 @@
 			return heading ? heading.getBoundingClientRect().top + y - line : null;
 		});
 
-		// First heading that can no longer be brought above the reading line.
 		let groupStart = -1;
 		for (let i = 0; i < links.length; i += 1) {
 			if (starts[i] !== null && starts[i] > max) {
@@ -488,8 +438,6 @@
 			const anchor = Math.max(0, max - count * tailStep);
 			const span = max - anchor;
 			if (span <= 0) {
-				// The page does not scroll: keep the first section until a TOC
-				// entry is chosen explicitly.
 				current = groupStart === 0 ? 0 : groupStart - 1;
 			} else {
 				for (let i = groupStart; i < links.length; i += 1) {
@@ -502,9 +450,6 @@
 		return links[current];
 	};
 
-	// Take ownership of the element's `current` accessor. Native observer
-	// writes are ignored; `egSetCurrent` is the only path that reaches the
-	// original setter (and, on mobile, keeps `.display-current` in sync).
 	const takeOverToc = (toc) => {
 		if (toc.egSetCurrent) return true;
 
@@ -535,10 +480,6 @@
 		return false;
 	};
 
-	// A clicked entry stays current until the reader scrolls or interacts with
-	// the page again. Short closing sections cannot reach the reading line, so
-	// without this the last entry would win the highlight even when another
-	// entry was just chosen.
 	const releaseTocPins = () => {
 		document.querySelectorAll(tocSelector).forEach((toc) => {
 			toc.egPinned = null;
@@ -577,7 +518,10 @@
 			const target = event.target;
 			if (!(target instanceof Element)) return;
 			const link = target.closest(tocLinkSelector);
-			if (link) pinTocLink(link);
+			if (link) {
+				pinTocLink(link);
+				revealArticle?.();
+			}
 		},
 		true
 	);
@@ -608,9 +552,6 @@
 		syncToc();
 	};
 
-	// Scroll events already arrive at most once per frame, so update in place.
-	// Deferring to requestAnimationFrame adds a visible one-frame lag and stops
-	// entirely in background tabs, where frames are throttled.
 	window.addEventListener('scroll', syncToc, { passive: true });
 	window.addEventListener('resize', syncToc);
 	window.addEventListener('load', syncToc);

@@ -1,23 +1,20 @@
-/* Registering the content offset lets the desktop sidebar collapse animate:
-   Starlight itself flips the custom property instantly. */
 @property --sl-content-inline-start {
   syntax: '<length>';
   inherits: true;
   initial-value: 0rem;
 }
-
-/* Layout geometry; Starlight remains responsible for responsive behaviour. */
 :root {
-  --sl-nav-height: 3.5rem; /* 56px top bar */
+  --sl-nav-height: 3.5rem;
   --sl-nav-pad-x: 1rem;
   --sl-nav-pad-y: 0rem;
-  --sl-sidebar-width: 16rem; /* 256px physical sidebar */
+  --sl-sidebar-width: 16rem;
   --sl-sidebar-pad-x: 1rem;
-  --sl-content-width: 49.75rem; /* 796px text + 2 × 32px padding = 860px */
+  --sl-content-width: 49.75rem;
   --sl-content-pad-x: 1rem;
   --sl-content-gap-y: 1rem;
-  --sl-main-pad: 0 0 3rem;
+  --sl-main-pad: 0;
   --sl-menu-button-size: 2rem;
+  --sl-mobile-toc-height: 0rem;
   --sl-text-h1: 1.875rem;
   --sl-text-h2: 1.5rem;
   --sl-text-h3: 1.25rem;
@@ -30,14 +27,10 @@
   :root {
     --sl-content-pad-x: 2rem;
   }
-
-  /* The fixed right TOC claims the same rail the article is centred around. */
   html[data-has-toc] {
     --eg-toc-rail: 16.25rem;
   }
 }
-
-/* Keep page backgrounds and text on the design tokens. */
 html,
 body {
   background: var(--eg-bg);
@@ -45,24 +38,26 @@ body {
   font-family: var(--sl-font);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  /* No blue flash over tapped links and buttons on touch devices. */
   -webkit-tap-highlight-color: transparent;
+}
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 ::selection {
   background: color-mix(in srgb, var(--eg-primary) 24%, transparent);
   color: var(--eg-fg);
 }
-
-/* Focus is always visible but never brand-red: a neutral high-contrast ring
-   reads as a system affordance and keeps the accent for links and actions. */
 :focus-visible {
   outline: 2px solid var(--eg-ring);
   outline-offset: 2px;
 }
-
-/* Palette changes are instant; only hover/focus changes animate. The theme
-   thumb is exempt so its plate can still slide to the selected side. */
 html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
@@ -72,8 +67,6 @@ html.theme-switching *::after {
 html.theme-switching .theme-toggle__thumb {
   transition: transform var(--eg-motion-short) var(--eg-ease-enter) !important;
 }
-
-/* Avoid accidental wide code/table content expanding the document viewport. */
 .sl-markdown-content pre,
 .sl-markdown-content table {
   max-width: 100%;
@@ -82,10 +75,6 @@ html.theme-switching .theme-toggle__thumb {
 .sl-markdown-content pre {
   overflow-x: auto;
 }
-
-/* --------------------------------------------------------------------------
-   Header — 56px, translucent, blurred, with the brand accent.
-   -------------------------------------------------------------------------- */
 .page > .header {
   position: fixed;
   inset-inline: 0;
@@ -96,47 +85,72 @@ html.theme-switching .theme-toggle__thumb {
   border: 0;
   background: transparent;
 }
-
-/* Blur lives on a separate layer so it can fade out at the bottom without
-   fading the header controls. The mask turns the hard edge under the blur
-   into a soft transition into the page. */
-.page > .header::before {
-  content: '';
+.header-blur {
   position: absolute;
-  inset: 0;
+  inset-block-start: 0;
+  inset-inline: 0;
   z-index: -1;
+  height: calc(100% + 1.5rem);
+  overflow: hidden;
   pointer-events: none;
-  background: color-mix(in srgb, var(--eg-bg) 60%, transparent);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
 }
 
-/* Feather the boundary below the blur instead of drawing a hairline. */
-.page > .header::after {
-  content: '';
+.header-blur__layer,
+.header-blur__tint {
   position: absolute;
-  inset-inline: 0;
-  inset-block-start: 100%;
-  z-index: -1;
-  height: 0.75rem;
-  pointer-events: none;
+  inset: 0;
+}
+
+.header-blur__layer {
+  -webkit-backdrop-filter: blur(var(--eg-header-blur));
+  backdrop-filter: blur(var(--eg-header-blur));
+  -webkit-mask-image: var(--eg-header-mask);
+  mask-image: var(--eg-header-mask);
+}
+
+.header-blur__layer--near {
+  --eg-header-blur: 5px;
+  --eg-header-mask: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 42%,
+    transparent 100%
+  );
+}
+
+.header-blur__layer--mid {
+  --eg-header-blur: 13px;
+  --eg-header-mask: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 28%,
+    transparent 78%
+  );
+}
+
+.header-blur__layer--wide {
+  --eg-header-blur: 28px;
+  --eg-header-mask: linear-gradient(to bottom, #000 0%, transparent 62%);
+}
+
+.header-blur__tint {
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--eg-bg) 60%, transparent),
-    transparent
+    color-mix(in srgb, var(--eg-bg) 21%, transparent) 0%,
+    color-mix(in srgb, var(--eg-bg) 10%, transparent) 58%,
+    transparent 100%
   );
 }
 
 .page > .header > .header {
-  height: 100%;
+  position: relative;
+  height: var(--sl-nav-height);
   padding: 0;
   border: 0;
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-
-/* Reserve room for the floating mobile menu button. */
 @media (max-width: 49.999rem) {
   [data-has-sidebar] .page > .header {
     padding-inline-end: calc(
@@ -144,14 +158,21 @@ html.theme-switching .theme-toggle__thumb {
     );
   }
 }
-
-/* Mobile menu: a quiet outlined button instead of Starlight's white disc. */
 .sl-menu-button {
+  position: fixed;
+  top: calc((var(--sl-nav-height) - var(--sl-menu-button-size)) / 2);
+  inset-inline-end: var(--sl-nav-pad-x);
+  z-index: calc(var(--sl-z-index-navbar) + 2);
+  place-items: center;
+  width: var(--sl-menu-button-size);
+  height: var(--sl-menu-button-size);
+  padding: 0.5rem;
   border: 1px solid var(--eg-border);
   border-radius: 0.5rem;
   background: transparent;
   color: var(--eg-fg);
   box-shadow: none;
+  cursor: pointer;
   transition:
     background-color var(--eg-motion-micro) var(--eg-ease-standard),
     border-color var(--eg-motion-micro) var(--eg-ease-standard),
@@ -171,6 +192,33 @@ html.theme-switching .theme-toggle__thumb {
 .sl-menu-button:has(~ :popover-open) {
   background: var(--eg-muted);
   box-shadow: none;
+}
+
+@media (max-width: 49.999rem) {
+  .sl-menu-button {
+    display: grid;
+  }
+}
+
+.mobile-menu-icon {
+  grid-area: 1 / 1;
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+  transition:
+    opacity var(--eg-motion-micro) var(--eg-ease-standard),
+    transform var(--eg-motion-micro) var(--eg-ease-standard);
+}
+
+.sl-menu-button[data-open='false'] .mobile-menu-icon--close {
+  opacity: 0;
+  transform: scale(0.75) rotate(-45deg);
+}
+
+.sl-menu-button[data-open='true'] .mobile-menu-icon--open {
+  opacity: 0;
+  transform: scale(0.75) rotate(45deg);
 }
 
 .site-title {
@@ -193,15 +241,6 @@ html.theme-switching .theme-toggle__thumb {
   border-radius: 999px;
   object-fit: cover;
 }
-
-/* On desktop the brand sits at the top of the sidebar. */
-@media (min-width: 50rem) {
-  .page > .header .site-title {
-    display: none;
-  }
-}
-
-/* Sidebar expand/collapse control. */
 .sidebar-toggle {
   display: none;
   align-items: center;
@@ -248,8 +287,6 @@ html.theme-switching .theme-toggle__thumb {
     display: inline-flex;
   }
 }
-
-/* Search control: input-like pill in the header. */
 site-search button[data-open-modal] {
   height: 2rem;
   min-height: 2rem;
@@ -303,14 +340,8 @@ site-search button[data-open-modal] > kbd {
 
 @media (min-width: 50rem) {
   site-search button[data-open-modal] {
-    max-width: 15rem; /* 240px search field */
+    max-width: 15rem;
   }
-
-  /* Starlight's header reserves its first column with a different centering
-     formula than the article column, so while the sidebar animates the search
-     field drifts up to 14px away from the text and lands 2px off when closed.
-     Reserve exactly the article's left edge instead; `auto` still lets the
-     brand keep its own width on narrow desktop viewports. */
   .page > .header > .header {
     grid-template-columns:
       minmax(
@@ -331,8 +362,6 @@ site-search button[data-open-modal] > kbd {
       1fr auto;
   }
 }
-
-/* Social link, theme picker and language picker. */
 .social-icons a {
   display: inline-flex;
   align-items: center;
@@ -355,8 +384,6 @@ site-search button[data-open-modal] > kbd {
 .social-icons a:active {
   transform: scale(0.92);
 }
-
-/* Theme switch: a compact sun/moon track with a draggable active plate. */
 starlight-theme-toggle {
   display: inline-flex;
 }
@@ -438,21 +465,10 @@ starlight-theme-toggle {
 .theme-toggle__option:focus-visible {
   outline-offset: -2px;
 }
-
-/* Remove the divider between the social icons and the theme switch. */
 .social-icons::after {
   content: none;
   border: 0;
 }
-
-/* --------------------------------------------------------------------------
-   Search modal — ETG command palette.
-
-   A compact panel at 10vh: one borderless field with a magnifier and an `Esc`
-   chip, then a flat list of 40px rows with a page icon and indented
-   sub-results. The `Esc` chip is Starlight's existing `[data-close-modal]`
-   control and handler, relabelled with a pseudo-element; no extra JavaScript.
-   -------------------------------------------------------------------------- */
 #starlight__search {
   --pagefind-ui-primary: var(--eg-fg);
   --pagefind-ui-text: var(--eg-fg);
@@ -460,8 +476,6 @@ starlight-theme-toggle {
   --pagefind-ui-border: var(--eg-border);
   --sl-search-cancel-space: 0rem;
 }
-
-/* Float the panel instead of Starlight's full-screen mobile dialog. */
 site-search dialog {
   position: fixed;
   inset: 10vh 0 auto;
@@ -482,8 +496,6 @@ site-search dialog {
   opacity: 0;
   transform: translateY(-0.5rem) scale(0.985);
   transform-origin: 50% 0;
-  /* The dialog is removed from the top layer when `open` goes away, so
-     display/overlay have to stay alive for the exit to be visible. */
   transition:
     opacity var(--eg-motion-micro) var(--eg-ease-exit),
     transform var(--eg-motion-micro) var(--eg-ease-exit),
@@ -509,9 +521,6 @@ site-search dialog[open] {
     transform: translateY(-0.5rem) scale(0.985);
   }
 }
-
-/* Fade the backdrop with the panel; the blur itself stays constant so the
-   whole viewport is not repainted on every frame. */
 site-search dialog::backdrop {
   opacity: 0;
   transition: opacity var(--eg-motion-micro) var(--eg-ease-exit);
@@ -544,10 +553,6 @@ site-search #starlight__search {
   flex-direction: column;
   min-height: 0;
 }
-
-/* The field row owns the magnifier, the input and the `Esc` chip.
-   Pagefind nests its results drawer inside the form, so the form itself must
-   stay in normal flow: the field is a fixed-height row, the drawer follows. */
 #starlight__search .pagefind-ui__form {
   display: block;
   height: auto;
@@ -568,9 +573,6 @@ site-search #starlight__search {
   width: 100%;
   height: 3rem;
   padding: 0 4.5rem 0 3rem;
-  /* Pagefind writes an inline right padding measured from the hidden clear
-     button, which would let a long query run under the `Esc` chip. */
-  padding-right: 4.5rem !important;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -589,8 +591,6 @@ site-search #starlight__search {
   outline: none;
   box-shadow: none;
 }
-
-/* Starlight's cancel control becomes the `Esc` chip inside the field. */
 site-search button[data-close-modal] {
   position: absolute;
   top: 0.5625rem;
@@ -633,14 +633,9 @@ site-search button[data-close-modal]:focus-visible {
   outline: 2px solid var(--eg-ring);
   outline-offset: 2px;
 }
-
-/* A query-clear control would compete with the `Esc` chip; ETG keeps the
-   field clean, so hide it. Editing and selecting still work as usual. */
 #starlight__search .pagefind-ui__search-clear {
   display: none;
 }
-
-/* Results live below a hairline and scroll inside the panel. */
 #starlight__search .pagefind-ui__drawer {
   display: block;
 }
@@ -655,8 +650,6 @@ site-search button[data-close-modal]:focus-visible {
   scrollbar-width: thin;
   scrollbar-color: var(--eg-border) transparent;
 }
-
-/* Rows stack without gaps, like the ETG palette. */
 #starlight__search .pagefind-ui__results > * + * {
   margin-top: 0;
 }
@@ -690,8 +683,6 @@ site-search button[data-close-modal]:focus-visible {
   gap: 0;
   width: 100%;
 }
-
-/* Page rows: 40px, page icon, 14px label, quiet hover. */
 #starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-title {
   display: flex;
   align-items: center;
@@ -723,8 +714,6 @@ site-search button[data-close-modal]:focus-visible {
 #starlight__search .pagefind-ui__result-link:hover {
   text-decoration: none;
 }
-
-/* Sub-results: same 40px rhythm, indented by content alone. */
 #starlight__search .pagefind-ui__result-nested {
   display: flex;
   flex-direction: row;
@@ -751,8 +740,6 @@ site-search button[data-close-modal]:focus-visible {
   font-weight: 400;
   color: var(--eg-muted-fg);
 }
-
-/* One quiet hover/focus surface for both levels; no red outlines. */
 #starlight__search .pagefind-ui__result-title:hover,
 #starlight__search .pagefind-ui__result-title:focus-within,
 #starlight__search .pagefind-ui__result-nested:hover,
@@ -767,8 +754,6 @@ site-search button[data-close-modal]:focus-visible {
 #starlight__search .pagefind-ui__result-nested:focus-within .pagefind-ui__result-link {
   color: var(--eg-fg);
 }
-
-/* ETG rows show labels only: excerpts and tags would break the rhythm. */
 #starlight__search .pagefind-ui__result-excerpt,
 #starlight__search .pagefind-ui__result-tags {
   display: none;
@@ -797,16 +782,9 @@ site-search button[data-close-modal]:focus-visible {
   background: transparent;
   font-weight: 600;
 }
-
-/* The modal itself receives focus; a ring around the whole dialog reads as a
-   stray system outline, so suppress it. */
 site-search dialog:focus-visible {
   outline: none;
 }
-
-/* --------------------------------------------------------------------------
-   Sidebar — 256px, 32px rows, 11px uppercase group labels.
-   -------------------------------------------------------------------------- */
 .sidebar-pane {
   top: var(--sl-nav-height);
   width: var(--sl-sidebar-width);
@@ -819,7 +797,7 @@ site-search dialog:focus-visible {
   padding: 1rem;
 }
 
-/* Desktop: the sidebar starts at the very top and carries the brand row. */
+
 @media (min-width: 50rem) {
   .sidebar-pane {
     top: 0;
@@ -828,6 +806,22 @@ site-search dialog:focus-visible {
 }
 
 .sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sidebar-brand .site-title {
+  display: flex;
+  min-width: 0;
+}
+
+.sidebar-brand .site-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-brand .sidebar-toggle {
   display: none;
 }
 
@@ -836,23 +830,10 @@ site-search dialog:focus-visible {
     position: sticky;
     top: 0;
     z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
     height: var(--sl-nav-height);
     margin: -1rem -1rem 0;
     padding: 0 1rem;
     background: var(--eg-sidebar-bg);
-  }
-
-  .sidebar-brand .site-title {
-    display: flex;
-    min-width: 0;
-  }
-
-  .sidebar-brand .site-title span {
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .sidebar-brand .sidebar-toggle {
@@ -860,16 +841,9 @@ site-search dialog:focus-visible {
     flex: none;
     margin-inline-start: auto;
   }
-
-  /* Animate the content gutter and the pane together on collapse/expand.
-     Starlight flips `--sl-content-inline-start` instantly; registering the
-     property above makes it interpolate, so the header and main column track
-     the sliding pane instead of jumping. */
   html[data-has-sidebar]:not(.eg-preload) {
     transition: --sl-content-inline-start var(--eg-motion-medium) var(--eg-ease-enter);
   }
-
-  /* Match Starlight's scoped `[data-astro-cid-…][data-has-sidebar]` rule. */
   html[data-has-sidebar][data-sidebar-collapsed] {
     --sl-content-inline-start: 0rem;
   }
@@ -879,9 +853,6 @@ site-search dialog:focus-visible {
       transform var(--eg-motion-medium) var(--eg-ease-enter),
       visibility var(--eg-motion-medium);
   }
-
-  /* Slide the pane out of view instead of removing it, so the collapse can
-     animate. `visibility` removes it from the tab order once it is hidden. */
   html[data-sidebar-collapsed] .sidebar-pane {
     transform: translateX(-100%);
     visibility: hidden;
@@ -938,9 +909,6 @@ site-search dialog:focus-visible {
 .sidebar ul a[aria-current='page']:hover {
   transform: none;
 }
-
-/* Social buttons in the mobile footer are controls, not navigation rows:
-   keep them fixed in place with no hover shift. */
 .sidebar .social-icons a {
   display: flex;
   align-items: center;
@@ -999,8 +967,6 @@ site-search dialog:focus-visible {
 .sidebar .caret {
   display: none;
 }
-
-/* Nested pages: indent without the default vertical rail. */
 .sidebar ul ul li {
   margin-inline-start: 0;
   border-inline-start: 0;
@@ -1010,15 +976,10 @@ site-search dialog:focus-visible {
 .sidebar .top-level > li + li {
   margin-top: 0.75rem;
 }
-
-/* Mobile drawer footer: same control order as the header
-   (language → theme → social), pinned to the bottom of the drawer. */
 @media (max-width: 49.999rem) {
-  /* The drawer is a popover, so `display` and the top layer have to be kept
-     alive for the duration of the slide. @starting-style supplies the closed
-     position on the first frame; closing transitions back to it before the
-     popover is removed. */
   .sidebar-pane {
+    inset-block: 0;
+    z-index: calc(var(--sl-z-index-navbar) + 1);
     transform: translateX(-100%);
     transition:
       transform var(--eg-motion-short) var(--eg-ease-exit),
@@ -1075,10 +1036,6 @@ site-search dialog:focus-visible {
     padding-block: 0;
   }
 }
-
-/* --------------------------------------------------------------------------
-   Table of contents — 260px column from 1024px, quiet and precise.
-   -------------------------------------------------------------------------- */
 .right-sidebar-panel {
   padding: 0 1rem 2rem;
 }
@@ -1104,10 +1061,6 @@ starlight-toc nav > ul {
   border-inline-start: 1px solid var(--eg-border);
   list-style: none;
 }
-
-/* Starlight adds an "Overview" entry pointing at #_top; the TOC lists
-   headings only. On the first page the entry stays as a way back to the page
-   title and carries its name. */
 starlight-toc li:has(> a[href='#_top']),
 mobile-starlight-toc li:has(> a[href='#_top']) {
   display: none;
@@ -1139,21 +1092,31 @@ starlight-toc a[aria-current='true'] {
   color: var(--eg-primary);
   font-weight: 500;
 }
+mobile-starlight-toc {
+  display: block;
+  min-width: 0;
+}
 
-/* Mobile/tablet TOC bar. */
+.header-toc {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 mobile-starlight-toc nav {
-  top: var(--sl-nav-height);
-  border-top: 0;
-  border-bottom: 1px solid var(--eg-border);
-  background: color-mix(in srgb, var(--eg-bg) 90%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  position: static;
+  top: auto;
+  inset-inline: auto;
+  border: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 mobile-starlight-toc summary {
-  height: 3rem;
+  height: auto;
+  min-width: 0;
   border-bottom: 0;
-  padding: 0.5rem 1rem;
+  padding: 0;
 }
 
 mobile-starlight-toc .toggle {
@@ -1187,6 +1150,13 @@ mobile-starlight-toc .display-current {
 }
 
 mobile-starlight-toc .dropdown {
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
+  z-index: 2;
+  width: max-content;
+  min-width: min(18rem, calc(100vw - 2 * var(--sl-nav-pad-x)));
+  max-width: calc(100vw - 2 * var(--sl-nav-pad-x));
   border-color: var(--eg-border);
   border-top-color: var(--eg-border);
   background: var(--eg-bg);
@@ -1202,10 +1172,6 @@ mobile-starlight-toc details[open] .dropdown {
     transform: translateY(-0.25rem);
   }
 }
-
-/* --------------------------------------------------------------------------
-   Content column — 860px article box, 48px top offset on desktop.
-   -------------------------------------------------------------------------- */
 main {
   padding: 0 0 3rem;
 }
@@ -1233,13 +1199,10 @@ main > .content-panel + .content-panel {
 .main-pane {
   --sl-content-margin-inline: auto;
 }
-
-/* --------------------------------------------------------------------------
-   Footer and pagination cards.
-   -------------------------------------------------------------------------- */
 main footer {
   margin-top: 3rem;
   padding-top: 1.5rem;
+  padding-bottom: 3.75rem;
   border-top: 0;
 }
 
@@ -1253,8 +1216,6 @@ main footer .meta {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
 }
-
-/* Keep a lone card at half width: previous on the left, next on the right. */
 .pagination-links a[rel='prev'] {
   grid-column: 1;
 }
@@ -1286,11 +1247,91 @@ main footer .meta {
   font-size: 1rem;
   font-weight: 600;
 }
+@media (max-width: 40rem) {
+  .pagination-links a {
+    display: grid;
+    align-items: center;
+    column-gap: 0.125rem;
+    row-gap: 0.125rem;
+    padding: 0.5rem;
+    font-size: 0.75rem;
+    overflow-wrap: break-word;
+  }
 
-/* --------------------------------------------------------------------------
-   Starlight's `lg` utilities at 72rem are remapped to the 1024px breakpoint
-   so the desktop TOC appears at the intended width.
-   -------------------------------------------------------------------------- */
+  .pagination-links a[rel='prev'] {
+    grid-template-columns: auto 1fr;
+  }
+
+  .pagination-links a[rel='next'] {
+    grid-template-columns: 1fr auto;
+  }
+
+  .pagination-links a > svg {
+    grid-row: 1;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .pagination-links a[rel='prev'] > svg {
+    grid-column: 1;
+  }
+
+  .pagination-links a[rel='next'] > svg {
+    grid-column: 2;
+  }
+
+  .pagination-links a > span {
+    display: contents;
+  }
+
+  .pagination-links a > span > br {
+    display: none;
+  }
+
+  .pagination-links a > span > .link-title {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    font-size: 0.875rem;
+  }
+}
+@media (min-width: 50rem) {
+  html[data-has-sidebar] main footer .pagination-links {
+    --eg-pagination-lead: 0px;
+    --eg-pagination-trail: 0px;
+    --eg-pagination-shift: calc(
+      var(--sl-sidebar-width) - var(--sl-content-inline-start) +
+        var(--eg-pagination-lead) - var(--eg-pagination-trail)
+    );
+    width: min(
+      var(--sl-content-width),
+      calc(
+        100vw - var(--sl-sidebar-width) - var(--eg-toc-rail) - 2 *
+          var(--sl-content-pad-x)
+      )
+    );
+    transform: translateX(var(--eg-pagination-shift));
+  }
+}
+@media (min-width: 72rem) {
+  html[data-has-sidebar] main footer .pagination-links {
+    --eg-pagination-lead: max(
+      0px,
+      (
+          100vw - var(--sl-sidebar-width) - var(--eg-toc-rail) - 2 *
+            var(--sl-content-pad-x) - var(--sl-content-width)
+        ) /
+        2
+    );
+    --eg-pagination-trail: max(
+      0px,
+      (
+          100vw - var(--sl-content-inline-start) - var(--eg-toc-rail) - 2 *
+            var(--sl-content-pad-x) - var(--sl-content-width)
+        ) /
+        2
+    );
+  }
+}
 @media (min-width: 64rem) {
   .lg\:sl-flex {
     display: flex;
@@ -1308,14 +1349,14 @@ main footer .meta {
     order: 2;
     position: relative;
     margin-inline-start: 0;
-    width: 16.25rem;
+    width: var(--eg-toc-rail);
   }
 
   .right-sidebar {
     position: fixed;
     top: 0;
     inset-inline-end: 0;
-    width: 16.25rem;
+    width: var(--eg-toc-rail);
     height: 100vh;
     overflow-y: auto;
     padding-top: calc(var(--sl-nav-height) + 2rem);
@@ -1329,29 +1370,9 @@ main footer .meta {
   }
 
   [data-has-sidebar][data-has-toc] .main-pane {
-    order: 1;
-    width: calc(100% - 16.25rem);
+    width: calc(100% - var(--eg-toc-rail));
   }
 }
-
-/* --------------------------------------------------------------------------
-   Entrance motion.
-
-   Sidebar rows, search results and TOC entries share one quiet row entrance:
-   the element itself fades in from a few pixels below its final position.
-   Rows replay when a pane or a result set is opened again.
-   -------------------------------------------------------------------------- */
-@keyframes eg-row-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.4rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @keyframes eg-row-out {
   from {
     opacity: 1;
@@ -1362,8 +1383,6 @@ main footer .meta {
     transform: translateY(-0.25rem);
   }
 }
-
-/* List items expose their position as a stagger index; consumers below use it. */
 li:nth-child(1) {
   --eg-row-i: 0;
 }
@@ -1411,18 +1430,11 @@ li:nth-child(11) {
 li:nth-child(n + 12) {
   --eg-row-i: 11;
 }
-
-/* The navigation cascade belongs to opening the site, not to moving between
-   its pages: `<head>` marks the first visit of the session with
-   `eg-sidebar-intro`, and `ui.js` replays the rows only when the pane itself
-   is opened (mobile drawer or expanded desktop sidebar). */
 html.eg-sidebar-intro .sidebar .top-level :is(a, .group-label),
 .sidebar.eg-rows-in .top-level :is(a, .group-label) {
-  animation: eg-row-in var(--eg-motion-medium) var(--eg-ease-enter) backwards;
+  animation: eg-enter var(--eg-motion-medium) var(--eg-ease-enter) backwards;
   animation-delay: calc(var(--eg-row-i, 0) * 16ms);
 }
-
-/* Closing the pane lets its rows fall away while the panel leaves. */
 .sidebar.eg-rows-out .top-level :is(a, .group-label) {
   animation-name: eg-row-out;
   animation-duration: var(--eg-motion-short);
@@ -1430,68 +1442,47 @@ html.eg-sidebar-intro .sidebar .top-level :is(a, .group-label),
   animation-fill-mode: forwards;
   animation-delay: calc((var(--eg-row-total, 0) - var(--eg-row-i, 0)) * 4ms);
 }
-
-/* Pagefind replaces the result nodes on every query, so the entrance runs
-   again for each new set instead of only when the dialog first opens. */
 #starlight__search .pagefind-ui__results > .pagefind-ui__result {
-  animation: eg-row-in var(--eg-motion-medium) var(--eg-ease-enter) backwards;
+  animation: eg-enter var(--eg-motion-medium) var(--eg-ease-enter) backwards;
   animation-delay: calc(var(--eg-row-i, 0) * 16ms);
 }
 
 .right-sidebar-panel ul a {
-  animation: eg-row-in var(--eg-motion-medium) var(--eg-ease-enter) backwards;
+  animation: eg-enter var(--eg-motion-medium) var(--eg-ease-enter) backwards;
   animation-delay: calc(var(--eg-row-i, 0) * 14ms);
 }
 
 mobile-starlight-toc details[open] .dropdown a {
-  animation: eg-row-in var(--eg-motion-short) var(--eg-ease-enter) backwards;
+  animation: eg-enter var(--eg-motion-short) var(--eg-ease-enter) backwards;
   animation-delay: calc(var(--eg-row-i, 0) * 12ms);
 }
-
-/* Article blocks animate every time they enter the viewport while the reader
-   moves down the page. On the way back up they are simply there: `ui.js`
-   adds `eg-reveal--snap` instead of the entrance animation, so scrolling up
-   never plays the reveal in reverse. Fully leaving the viewport re-arms a
-   block, which is why every downward pass can cascade again.
-
-   `<head>` sets `eg-reveal-ready` before first paint, so the page never shows
-   the blocks fully rendered and then hides them again; `ui.js` swaps the flag
-   for the real reveal classes in one style change. */
 html.eg-reveal-ready .sl-markdown-content > * {
   opacity: 0;
 }
-
-/* Keyframes rather than a transition: blocks are already painted at full
-   opacity when `ui.js` runs, so a transition would start by fading them *out*
-   of that state and race the entrance. An animation always starts from its
-   own `from` frame, so the cascade is identical on load and on re-entry. */
-.sl-markdown-content > .eg-reveal {
+.eg-reveal {
+  --eg-enter-y: 0.5rem;
   opacity: 0;
   transform: translateY(0.5rem);
 }
 
-.sl-markdown-content > .eg-reveal.eg-inview {
-  animation: eg-block-in var(--eg-motion-long) var(--eg-ease-enter) both;
+.eg-reveal.eg-inview {
+  animation: eg-enter var(--eg-motion-long) var(--eg-ease-enter) both;
   animation-delay: calc(var(--eg-reveal-i, 0) * 24ms);
 }
 
-.sl-markdown-content > .eg-reveal--initial.eg-inview {
+.eg-reveal--initial.eg-inview {
   animation-delay: calc(var(--eg-reveal-i, 0) * 36ms);
 }
-
-/* Entered while scrolling up: visible at once, no reverse entrance. The next
-   downward pass starts from the hidden base state again because the class is
-   removed as soon as the block fully leaves the viewport. */
-.sl-markdown-content > .eg-reveal.eg-reveal--snap {
+.eg-reveal.eg-reveal--snap {
   opacity: 1;
   transform: none;
   animation: none;
 }
 
-@keyframes eg-block-in {
+@keyframes eg-enter {
   from {
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: translateY(var(--eg-enter-y, 0.4rem));
   }
 
   to {
@@ -1499,10 +1490,6 @@ html.eg-reveal-ready .sl-markdown-content > * {
     transform: none;
   }
 }
-
-/* --------------------------------------------------------------------------
-   Motion preferences.
-   -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1515,24 +1502,18 @@ html.eg-reveal-ready .sl-markdown-content > * {
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
   }
-
-  /* If the preference changes after load, blocks that already carry reveal
-     classes must stay readable. */
-  .sl-markdown-content > .eg-reveal {
+  .eg-reveal {
     opacity: 1;
     transform: none;
     animation: none;
   }
-
-  /* The switching override below keeps the thumb moving while the palette
-     changes; with reduced motion even that movement must be immediate. */
   html.theme-switching .theme-toggle__thumb {
     transition: none !important;
   }
 }
 
 @media print {
-  .sl-markdown-content > .eg-reveal {
+  .eg-reveal {
     opacity: 1;
     transform: none;
     animation: none;

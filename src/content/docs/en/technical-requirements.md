@@ -37,4 +37,4 @@ The plugin must perform the functions it claims to provide, and its description 
 
 ## Author responsibility
 
-The author is responsible for the final quality of the plugin, regardless of whether they wrote the code themselves or used neural networks. The mere fact of using AI is not an automatic reason for rejection, but it does not exempt the author from understanding, testing, and responsibility for the result.
+The author is responsible for the final quality of the plugin, regardless of whether they wrote the code themselves or used neural networks. The mere fact of using ai is not an automatic reason for rejection, but it does not exempt the author from understanding, testing, and responsibility for the result.

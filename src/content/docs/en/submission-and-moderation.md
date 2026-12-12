@@ -33,5 +33,5 @@ If the reason for rejection is correctable, the author can improve the plugin an
 If the author believes the rejection was mistaken, they can contact the moderation chat and provide arguments explaining why the decision should be reconsidered.
 
 :::danger[No softening]
-**If the author submits an AI response in an appeal, the rejection will not be reconsidered.**
+**If the author submits an ai response in an appeal, the rejection will not be reconsidered.**
 :::

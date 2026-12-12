@@ -48,11 +48,6 @@ const darkLabel = isEnglish ? 'Dark theme' : 'Тёмная тема';
 		});
 	}
 
-	/**
-	 * Commit the palette in a single frame. The active plate still slides:
-	 * `theme-switching` only silences the colour transitions of surrounding
-	 * chrome, while the thumb keeps its own transform transition.
-	 */
 	function setTheme(theme: 'light' | 'dark'): void {
 		if (currentTheme() === theme) {
 			syncToggles();
@@ -63,9 +58,7 @@ const darkLabel = isEnglish ? 'Dark theme' : 'Тёмная тема';
 		root.dataset.theme = theme;
 		try {
 			localStorage.setItem(storageKey, theme);
-		} catch {
-			/* Storage can be unavailable in private mode; the theme still applies. */
-		}
+		} catch {}
 		syncToggles();
 		requestAnimationFrame(() => {
 			requestAnimationFrame(() => root.classList.remove('theme-switching'));
@@ -121,8 +114,7 @@ const darkLabel = isEnglish ? 'Dark theme' : 'Тёмная тема';
 					if (Math.abs(dx) < 4) return;
 					drag.moved = true;
 					track.setAttribute('data-dragging', '');
-					// Capture only once this becomes a drag, so a plain click
-					// still targets the pressed option button.
+
 					track.setPointerCapture(drag.id);
 				}
 				drag.position = Math.min(drag.travel, Math.max(0, drag.base + dx));
@@ -168,7 +160,15 @@ const darkLabel = isEnglish ? 'Dark theme' : 'Тёмная тема';
 						? target.closest<HTMLElement>('[data-theme-choice]')
 						: null;
 				const choice = option?.dataset.themeChoice;
-				if (choice === 'light' || choice === 'dark') setTheme(choice);
+				if (choice === 'light' || choice === 'dark') {
+					setTheme(
+						choice === currentTheme()
+							? choice === 'light'
+								? 'dark'
+								: 'light'
+							: choice
+					);
+				}
 			});
 
 			track.addEventListener('keydown', (event: KeyboardEvent) => {
@@ -185,14 +185,11 @@ const darkLabel = isEnglish ? 'Dark theme' : 'Тёмная тема';
 		customElements.define('starlight-theme-toggle', StarlightThemeToggle);
 	}
 
-	// Follow the system preference until the visitor picks a theme explicitly.
 	matchMedia('(prefers-color-scheme: light)').addEventListener('change', (event) => {
 		let stored: string | null = null;
 		try {
 			stored = localStorage.getItem(storageKey);
-		} catch {
-			/* Ignore unavailable storage. */
-		}
+		} catch {}
 		if (!stored) setTheme(event.matches ? 'light' : 'dark');
 	});
 </script>

@@ -3,7 +3,7 @@ import { Icon } from '@astrojs/starlight/components';
 import config from 'virtual:starlight/user-config';
 
 const rawPath = Astro.url.pathname;
-// The 404 page has no localized route of its own; point the switcher at home.
+
 const isNotFound = /^\/(?:en\/)?404(?:\/|\.html)?$/.test(rawPath);
 const path = isNotFound ? (rawPath.startsWith('/en') ? '/en/' : '/') : rawPath;
 const isEnglish = path === '/en' || path.startsWith('/en/');
@@ -89,7 +89,6 @@ const label = Astro.locals.t('languageSelect.accessibleLabel');
 
 			menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', close));
 
-			// Close when keyboard focus leaves the switcher.
 			this.addEventListener('focusout', (event) => {
 				const next = (event as FocusEvent).relatedTarget as Node | null;
 				if (menu.matches(':popover-open') && (!next || !this.contains(next))) close();
@@ -187,7 +186,10 @@ const label = Astro.locals.t('languageSelect.accessibleLabel');
 		inset: auto;
 		margin: 0;
 		min-width: 10rem;
+		max-height: min(70vh, 30rem);
 		padding: 0.25rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
 		border: 1px solid var(--eg-border);
 		border-radius: var(--eg-radius);
 		background: var(--eg-bg);

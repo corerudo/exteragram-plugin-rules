@@ -1,0 +1,9 @@
+---
+import TableOfContents from 'virtual:starlight/components/TableOfContents';
+---
+
+{Astro.locals.starlightRoute.toc && (
+	<div class="right-sidebar-panel sl-hidden lg:sl-block">
+		<div class="sl-container"><TableOfContents /></div>
+	</div>
+)}

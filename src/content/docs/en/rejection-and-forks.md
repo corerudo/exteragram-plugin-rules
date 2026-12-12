@@ -53,9 +53,9 @@ Plugins that meaninglessly replace text or are designed only for local insider m
 Genuinely funny and relevant meme plugins may be considered.
 :::
 
-## Use of AI without sufficient refinement
+## Use of ai without sufficient refinement
 
-Using AI is not prohibited by itself. The author may use it during development if they:
+Using ai is not prohibited by itself. The author may use it during development if they:
 
 - understand the plugin's code and logic;
 - have independently tested its functionality;
@@ -64,7 +64,7 @@ Using AI is not prohibited by itself. The author may use it during development i
 
 The finished plugin is evaluated, not the tool used to create it. Out-of-place or poor-quality design, errors, and untested code may become a reason for rejection.
 
-If the plugin is well implemented, tested, and compliant with the rules, using AI does not hinder publication.
+If the plugin is well implemented, tested, and compliant with the rules, using ai does not hinder publication.
 
 ## Fork rules
 

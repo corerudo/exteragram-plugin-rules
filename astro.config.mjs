@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
-  // The dev toolbar is a development-only overlay; keep it out of every preview.
+  server: { port: 4322 },
   devToolbar: { enabled: false },
   integrations: [
     starlight({
@@ -11,7 +11,9 @@ export default defineConfig({
         Header: './src/components/Header.astro',
         LanguageSelect: './src/components/LanguageSelect.astro',
         MobileMenuToggle: './src/components/MobileMenuToggle.astro',
+        PageSidebar: './src/components/PageSidebar.astro',
         Sidebar: './src/components/Sidebar.astro',
+        ThemeProvider: './src/components/ThemeProvider.astro',
         ThemeSelect: './src/components/ThemeToggle.astro',
       },
       logo: {
@@ -27,6 +29,33 @@ export default defineConfig({
         {
           tag: 'link',
           attrs: { rel: 'apple-touch-icon', href: '/logo.svg' },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'preload',
+            as: 'font',
+            type: 'font/woff2',
+            href: '/fonts/geist-sans.woff2',
+            crossorigin: 'anonymous',
+          },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'preload',
+            as: 'font',
+            type: 'font/woff2',
+            href: '/fonts/geist-mono.woff2',
+            crossorigin: 'anonymous',
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            name: 'referrer',
+            content: 'strict-origin-when-cross-origin',
+          },
         },
         {
           tag: 'meta',
@@ -50,10 +79,6 @@ export default defineConfig({
             "try{document.documentElement.classList.add('eg-preload');if(localStorage.getItem('eg-sidebar-collapsed')==='1')document.documentElement.setAttribute('data-sidebar-collapsed','');if(!sessionStorage.getItem('eg-sidebar-intro')){document.documentElement.classList.add('eg-sidebar-intro');sessionStorage.setItem('eg-sidebar-intro','1')}}catch(e){}",
         },
         {
-          // Hide article blocks before the first paint so the entrance cascade
-          // never flashes the fully rendered page first. `ui.js` takes the
-          // class over as soon as it has tagged the blocks; the timeout is
-          // only a safety net in case the script fails to load.
           tag: 'script',
           content:
             "try{if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('eg-reveal-ready');setTimeout(function(){document.documentElement.classList.remove('eg-reveal-ready')},3000)}}catch(e){}",
